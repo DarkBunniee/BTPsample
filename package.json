@@ -1,0 +1,13 @@
+{
+    "name": "project",
+    "version": "0.1.0",
+    "private": true,
+    "devDependencies": {
+        "@sap/approuter": "^20.8.2",
+        "@sap/html5-repo-mock": "^2.2.1"
+    },
+    "scripts": {
+        "build": "npm --prefix HTMLMod run build",
+        "start:mock": "concurrently -k -n MOCK,AROUTER -c blue,green \"node ./node_modules/@sap/html5-repo-mock/bin/index.js --port 5000 --apps ./HTMLMod/HTMLMod-content.zip\" \"node ./node_modules/@sap/approuter/approuter.js\""
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "sampleui",
+  "version": "0.0.1",
+  "devDependencies": {
+    "@sap/approuter": "^20.8.2",
+    "@sap/html5-repo-mock": "^2.2.1",
+    "bestzip": "2.1.4",
+    "rimraf": "3.0.2"
+  },
+  "dependencies": {
+    "axios": "^0.21.1"
+  },
+  "scripts": {
+    "zip": "npx bestzip ./HTMLMod-content.zip *",
+    "clean": "npx rimraf HTMLMod-content.zip",
+    "build:local": "mkdir -p dist && cp -r index.html api.js manifest.json xs-app.json dist/",
+    "build": "echo 'No zip build' && mkdir -p dist && cp -r index.html api.js manifest.json xs-app.json dist/"
+  }
+}

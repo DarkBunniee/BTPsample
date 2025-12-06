@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sales Distribution App - Northwind Demo</title>
+
+  <!-- Basic styling -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f8f9fa;
+      color: #333;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    h1 {
+      color: #0a6ed1;
+    }
+    nav a {
+      text-decoration: none;
+      color: #0a6ed1;
+      font-weight: bold;
+      margin-left: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+    th {
+      background-color: #eaf2fb;
+    }
+    .loading {
+      color: #888;
+      font-style: italic;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Sales Distribution (HTML5 App)</h1>
+    <nav>
+      <a href="#">Dashboard</a>
+      <a href="#">Products</a>
+      <a href="#">Orders</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Top 10 Products (from Northwind OData)</h2>
+      <div id="productLoading" class="loading">Loading products...</div>
+      <table id="productTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Unit Price</th>
+            <th>Units In Stock</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Top 10 Orders</h2>
+      <div id="orderLoading" class="loading">Loading orders...</div>
+      <table id="orderTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer ID</th>
+            <th>Employee ID</th>
+            <th>Order Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module">
+    import { Northwind } from "./api.js";
+
+    const productTable = document.querySelector("#productTable");
+    const productBody = productTable.querySelector("tbody");
+    const productLoading = document.querySelector("#productLoading");
+
+    const orderTable = document.querySelector("#orderTable");
+    const orderBody = orderTable.querySelector("tbody");
+    const orderLoading = document.querySelector("#orderLoading");
+
+    async function loadData() {
+      try {
+        // Fetch top 10 products and orders via destination
+        const [products, orders] = await Promise.all([
+          Northwind.products({ $top: 10 }),
+          Northwind.orders({ $top: 10, $select: "OrderID,CustomerID,EmployeeID,OrderDate" })
+        ]);
+
+        // Render products
+        if (products.value && products.value.length > 0) {
+          productLoading.style.display = "none";
+          productTable.style.display = "table";
+          productBody.innerHTML = products.value
+            .map(
+              (p) => `
+              <tr>
+                <td>${p.ProductID}</td>
+                <td>${p.ProductName}</td>
+                <td>${p.UnitPrice}</td>
+                <td>${p.UnitsInStock}</td>
+              </tr>`
+            )
+            .join("");
+        }
+
+        // Render orders
+        if (orders.value && orders.value.length > 0) {
+          orderLoading.style.display = "none";
+          orderTable.style.display = "table";
+          orderBody.innerHTML = orders.value
+            .map(
+              (o) => `
+              <tr>
+                <td>${o.OrderID}</td>
+                <td>${o.CustomerID}</td>
+                <td>${o.EmployeeID}</td>
+                <td>${new Date(o.OrderDate).toLocaleDateString()}</td>
+              </tr>`
+            )
+            .join("");
+        }
+      } catch (err) {
+        console.error("Error fetching OData:", err.message);
+        productLoading.textContent = "Failed to load data. Check destination or connection.";
+        orderLoading.textContent = "Failed to load data. Check destination or connection.";
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "welcomeFile": "/index.html",
+  "routes": [
+    {
+      "source": "^/northwind/(.*)$",
+      "target": "https://services.odata.org/v4/northwind/northwind.svc/$1",
+      "csrfProtection": false,
+      "authenticationType": "none"
+    },
+    { "source": "^(.*)$", "localDir": "HTMLMod" }
+  ]
+}

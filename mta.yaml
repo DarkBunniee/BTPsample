@@ -1,0 +1,100 @@
+_schema-version: "3.2"
+ID: HTMLSample
+version: 0.0.1
+
+modules:
+  # Publishes (creates/updates) destinations in the Destination service instance
+  - name: HTMLSample-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: HTMLSample-destination-service
+        parameters:
+          content-target: true
+      - name: HTMLSample_html_repo_host
+        parameters:
+          service-key:
+            name: HTMLSample_html_repo_host-key
+      - name: uaa_HTMLSample
+        parameters:
+          service-key:
+            name: uaa_HTMLSample-key
+    parameters:
+      content:
+        instance:
+          destinations:
+            # (auto-generated bindings used by html5 apps repo / xsuaa)
+            - Name: HTML_HTMLSample_html_repo_host
+              ServiceInstanceName: HTMLSample-html5-app-host-service
+              ServiceKeyName: HTMLSample_html_repo_host-key
+              sap.cloud.service: HTML
+            - Name: HTML_uaa_HTMLSample
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: HTMLSample-xsuaa-service
+              ServiceKeyName: uaa_HTMLSample-key
+              sap.cloud.service: HTML
+
+            # --- NEW: Public OData V4 (Northwind) destination for your app ---
+            - Name: NORTHWIND
+              Type: HTTP
+              ProxyType: Internet
+              Authentication: NoAuthentication
+              URL: https://services.odata.org/v4/northwind/northwind.svc/
+              HTML5.DynamicDestination: true
+              HTML5.Timeout: 60000
+          # Allow updates on re-deploys so the destination changes propagate
+          existing_destinations_policy: update
+    build-parameters:
+      no-source: true
+
+  # Pushes the zipped HTML5 app to the HTML5 Apps Repository (app-host)
+  - name: HTMLSample_ui_deployer
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: HTMLSample_html_repo_host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - name: HTMLMod
+          artifacts:
+            - HTMLMod-content.zip
+          target-path: resources/
+
+  # Builds the UI module zip (HTMLMod-content.zip)
+  - name: HTMLMod
+    type: html5
+    path: HTMLMod
+    build-parameters:
+      builder: custom
+      commands:
+        - npm install
+        - npm run build
+      supported-platforms: []
+
+resources:
+  - name: HTMLSample-destination-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        HTML5Runtime_enabled: true
+        version: 1.0.0
+      service: destination
+      service-name: HTMLSample-destination-service
+      service-plan: lite
+
+  - name: HTMLSample_html_repo_host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-name: HTMLSample-html5-app-host-service
+      service-plan: app-host
+
+  - name: uaa_HTMLSample
+    type: org.cloudfoundry.managed-service
+    parameters:
+      path: ./xs-security.json
+      service: xsuaa
+      service-name: HTMLSample-xsuaa-service
+      service-plan: application
